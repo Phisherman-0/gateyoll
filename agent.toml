@@ -1,0 +1,164 @@
+# Local AI Coding Agent Configuration
+
+[agent]
+name = "LocalAgent"
+version = "0.1.0"
+personality = "professional"  # professional, friendly, concise
+
+[models]
+# Primary model for reasoning and code generation
+primary_model = "gemma2:2b"
+
+# Fallback models (tried in order if primary fails)
+fallback_models = [
+    "llama3.1:8b",
+    "deepseek-coder:6.7b",
+    "codestral:latest"
+]
+
+# Embedding model for semantic search
+embedding_model = "nomic-embed-text"
+embedding_fallback = "snowflake-arctic-embed"
+
+# Model parameters
+[models.parameters]
+temperature = 0.7
+top_p = 0.9
+top_k = 40
+num_ctx = 8192  # Context window size
+num_predict = 2048  # Max tokens to generate
+repeat_penalty = 1.1
+
+[models.streaming]
+enabled = true
+chunk_size = 512
+
+[ollama]
+# Ollama server configuration
+host = "http://localhost:11434"
+timeout = 120  # seconds
+max_retries = 3
+retry_delay = 2  # seconds
+
+[tools]
+# Enable/disable specific tools
+enabled = [
+    "read_file",
+    "write_file",
+    "list_files",
+    "apply_patch",
+    "search_codebase",
+    "grep_search",
+    "run_command",
+    "run_python",
+    "run_javascript",
+    "git_diff",
+    "git_status",
+    "git_commit",
+]
+
+# Tool execution settings
+[tools.execution]
+max_command_timeout = 60  # seconds
+allow_shell_commands = true
+sandbox_mode = false  # Run commands in isolated environment
+max_file_size_mb = 10  # Max file size to read/write
+
+# Allowed/blocked commands (when sandbox_mode = true)
+[tools.security]
+allowed_commands = ["ls", "cat", "grep", "find", "git", "python", "node", "npm"]
+blocked_patterns = ["rm -rf", "sudo", "chmod 777", "> /dev/"]
+
+[memory]
+# Memory system configuration
+max_history_messages = 50
+context_window_messages = 20
+enable_long_term_memory = false
+memory_summary_threshold = 30  # Summarize after N messages
+
+[memory.storage]
+history_file = ".agent_history.json"
+memory_db = ".agent_memory.db"
+
+[reasoning]
+# Reasoning loop configuration
+max_iterations = 10  # Max ReAct loop iterations
+enable_planning = true
+enable_reflection = true
+enable_self_correction = true
+
+[reasoning.planning]
+max_plan_steps = 15
+replan_on_error = true
+
+[search]
+# Codebase search and indexing
+index_directory = ".agent_index"
+chunk_size = 512
+chunk_overlap = 50
+max_search_results = 10
+
+# File patterns to index
+include_patterns = [
+    "**/*.py",
+    "**/*.js",
+    "**/*.ts",
+    "**/*.jsx",
+    "**/*.tsx",
+    "**/*.java",
+    "**/*.go",
+    "**/*.rs",
+    "**/*.cpp",
+    "**/*.c",
+    "**/*.h",
+    "**/*.md",
+    "**/*.txt",
+]
+
+# File patterns to exclude from indexing
+exclude_patterns = [
+    "**/node_modules/**",
+    "**/.git/**",
+    "**/venv/**",
+    "**/__pycache__/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/.next/**",
+]
+
+[ui]
+# CLI/TUI configuration
+theme = "dark"  # dark, light
+show_thinking = false  # Show chain-of-thought reasoning
+show_tool_calls = true
+syntax_highlighting = true
+streaming_output = true
+
+[ui.colors]
+primary = "#00D9FF"
+secondary = "#FF6B9D"
+success = "#00FF88"
+warning = "#FFB800"
+error = "#FF4757"
+info = "#5F9EFF"
+
+[ui.keybindings]
+quit = "q"
+cancel = "ctrl+c"
+search = "/"
+help = "?"
+clear = "ctrl+l"
+
+[vscode]
+# VSCode extension settings
+enabled = true
+port = 8765  # IPC port for extension communication
+auto_context = true  # Automatically include open files
+max_context_files = 5
+
+[logging]
+level = "INFO"  # DEBUG, INFO, WARNING, ERROR
+file = ".agent.log"
+max_size_mb = 10
+backup_count = 3
+console_output = true
